@@ -1,0 +1,24 @@
+# Publishes a version when its finished files are put in the release folder.
+# Changes anywhere else publish nothing, and a version that is already out is never touched.
+name: Publish version
+
+on:
+  push:
+    branches: [main]
+    paths: ["release/**"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the files and publish them
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/publish.sh
